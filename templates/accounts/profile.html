@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<div class="col-md-8 mx-auto">
+  <h1 class="h3 mb-3">Личный кабинет</h1>
+  <dl class="row">
+    <dt class="col-sm-4">Ник</dt>
+    <dd class="col-sm-8">{{ user.username }}</dd>
+    <dt class="col-sm-4">Email</dt>
+    <dd class="col-sm-8">{{ user.email }}</dd>
+    <dt class="col-sm-4">Дата регистрации</dt>
+    <dd class="col-sm-8">{{ user.date_joined|date:"d.m.Y" }}</dd>
+    <dt class="col-sm-4">О себе</dt>
+    <dd class="col-sm-8">{{ profile.bio|default:"Не заполнено" }}</dd>
+  </dl>
+  <a class="btn btn-outline-primary" href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+</div>
+{% endblock %}
