@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 
 User = get_user_model()
 
@@ -24,4 +24,7 @@ class RegisterForm(BootstrapFormMixin, UserCreationForm):
         return email
 
 class LoginForm(BootstrapFormMixin, AuthenticationForm):
+    pass
+
+class ChangePasswordForm(BootstrapFormMixin, PasswordChangeForm):
     pass
