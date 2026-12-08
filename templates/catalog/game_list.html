@@ -48,25 +48,19 @@
       <ul class="pagination">
         {% if games.has_previous %}
           <li class="page-item">
-            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ games.previous_page_number }}">Назад</a>
+            <a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ games.previous_page_number }}">Назад</a>
           </li>
         {% endif %}
         {% for number in games.paginator.page_range %}
           <li class="page-item{% if number == games.number %} active{% endif %}">
-            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ number }}">{{ number }}</a>
+            <a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ number }}">{{ number }}</a>
           </li>
         {% endfor %}
         {% if games.has_next %}
           <li class="page-item">
-            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ games.next_page_number }}">Вперёд</a>
+            <a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ games.next_page_number }}">Вперёд</a>
           </li>
         {% endif %}
       </ul>
     </nav>
   {% endif %}
-{% elif q or genre %}
-  <p>По вашему запросу ничего не найдено.</p>
-{% else %}
-  <p>В каталоге пока нет игр.</p>
-{% endif %}
-{% endblock %}
