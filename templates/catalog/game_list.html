@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Каталог игр{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Каталог игр</h1>
+{% if games %}
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for game in games %}
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5 card-title">
+              <a class="text-decoration-none" href="{% url 'catalog:detail' game.id %}">{{ game.title }}</a>
+            </h2>
+            <p class="card-text text-muted mb-1">{{ game.developer }}</p>
+            <p class="card-text mb-0">{{ game.genre }}, {{ game.release_year }}</p>
+          </div>
+          <div class="card-footer">
+            {% if game.price == 0 %}Бесплатно{% else %}{{ game.price }}{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>В каталоге пока нет игр.</p>
+{% endif %}
+{% endblock %}
