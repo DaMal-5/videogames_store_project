@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }}{% endblock %}
+{% block content %}
+<div class="col-md-8 mx-auto">
+  <h1 class="h3 mb-3">{{ game.title }}</h1>
+  <dl class="row">
+    <dt class="col-sm-4">Разработчик</dt>
+    <dd class="col-sm-8">{{ game.developer }}</dd>
+    <dt class="col-sm-4">Жанр</dt>
+    <dd class="col-sm-8">{{ game.genre }}</dd>
+    <dt class="col-sm-4">Год выпуска</dt>
+    <dd class="col-sm-8">{{ game.release_year }}</dd>
+    <dt class="col-sm-4">Цена</dt>
+    <dd class="col-sm-8">{% if game.price == 0 %}Бесплатно{% else %}{{ game.price }}{% endif %}</dd>
+  </dl>
+  <h2 class="h5">Описание</h2>
+  {% if game.description %}
+    {{ game.description|linebreaks }}
+  {% else %}
+    <p class="text-muted">Описание пока не добавлено.</p>
+  {% endif %}
+  <a class="btn btn-outline-primary" href="{% url 'catalog:list' %}">Назад в каталог</a>
+</div>
+{% endblock %}
