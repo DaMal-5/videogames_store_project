@@ -2,6 +2,27 @@
 {% block title %}Каталог игр{% endblock %}
 {% block content %}
 <h1 class="h3 mb-4">Каталог игр</h1>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Название или разработчик">
+  </div>
+  <div class="col-md-4">
+    <select name="genre" class="form-select">
+      <option value="">Все жанры</option>
+      {% for g in genres %}
+        <option value="{{ g }}"{% if g == genre %} selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-primary">Найти</button>
+    {% if q or genre %}
+      <a class="btn btn-link" href="{% url 'catalog:list' %}">Сбросить</a>
+    {% endif %}
+  </div>
+</form>
+
 {% if games %}
   <div class="row row-cols-1 row-cols-md-3 g-3">
     {% for game in games %}
@@ -21,6 +42,30 @@
       </div>
     {% endfor %}
   </div>
+
+  {% if games.paginator.num_pages > 1 %}
+    <nav class="mt-4" aria-label="Страницы каталога">
+      <ul class="pagination">
+        {% if games.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ games.previous_page_number }}">Назад</a>
+          </li>
+        {% endif %}
+        {% for number in games.paginator.page_range %}
+          <li class="page-item{% if number == games.number %} active{% endif %}">
+            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ number }}">{{ number }}</a>
+          </li>
+        {% endfor %}
+        {% if games.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ games.next_page_number }}">Вперёд</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% elif q or genre %}
+  <p>По вашему запросу ничего не найдено.</p>
 {% else %}
   <p>В каталоге пока нет игр.</p>
 {% endif %}
