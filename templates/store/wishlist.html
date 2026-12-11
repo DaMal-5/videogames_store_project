@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Желаемое{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Список желаемого</h1>
+
+{% if entries %}
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Игра</th><th>Цена</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+        <tr>
+          <td>
+            {% if entry.game.is_active %}
+              <a href="{% url 'catalog:detail' entry.game.id %}">{{ entry.game.title }}</a>
+            {% else %}
+              {{ entry.game.title }} <span class="text-muted small">(недоступна)</span>
+            {% endif %}
+          </td>
+          <td>{% if entry.game.price == 0 %}Бесплатно{% else %}{{ entry.game.price }}{% endif %}</td>
+          <td class="text-end">
+            <form method="post" action="{% url 'store:wishlist_remove' entry.game.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Убрать</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Список желаемого пуст.</p>
+  <a class="btn btn-primary" href="{% url 'catalog:list' %}">Перейти в каталог</a>
+{% endif %}
+{% endblock %}
