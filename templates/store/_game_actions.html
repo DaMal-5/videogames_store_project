@@ -1,0 +1,17 @@
+<div class="mt-3 d-flex flex-wrap gap-2">
+  {% if user.is_authenticated %}
+    {% if in_wishlist %}
+      <form method="post" action="{% url 'store:wishlist_remove' game.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">Убрать из желаемого</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'store:wishlist_add' game.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">В желаемое</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите, чтобы добавить в желаемое</a>
+  {% endif %}
+</div>
