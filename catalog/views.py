@@ -1,10 +1,15 @@
 from urllib.parse import urlencode
+
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
+
+from store.services import in_wishlist
+
 from .models import Game
 
 GAMES_PER_PAGE = 12
+
 
 def game_list(request):
     q = request.GET.get("q", "").strip()
@@ -42,6 +47,11 @@ def game_list(request):
     }
     return render(request, "catalog/game_list.html", context)
 
+
 def game_detail(request, game_id):
     game = get_object_or_404(Game, pk=game_id, is_active=True)
-    return render(request, "catalog/game_detail.html", {"game": game})
+    context = {
+        "game": game,
+        "in_wishlist": in_wishlist(request.user, game),
+    }
+    return render(request, "catalog/game_detail.html", context)
