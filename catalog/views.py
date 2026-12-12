@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
+from store.cart import get_cart_ids
 from store.services import in_wishlist
 
 from .models import Game
@@ -53,5 +54,6 @@ def game_detail(request, game_id):
     context = {
         "game": game,
         "in_wishlist": in_wishlist(request.user, game),
+        "in_cart": game.id in get_cart_ids(request.session),
     }
     return render(request, "catalog/game_detail.html", context)
