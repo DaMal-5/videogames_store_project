@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
 from store.cart import get_cart_ids
-from store.services import in_wishlist
+from store.services import in_wishlist, owns_game
 
 from .models import Game
 
@@ -55,5 +55,6 @@ def game_detail(request, game_id):
         "game": game,
         "in_wishlist": in_wishlist(request.user, game),
         "in_cart": game.id in get_cart_ids(request.session),
+        "is_owned": owns_game(request.user, game),
     }
     return render(request, "catalog/game_detail.html", context)
