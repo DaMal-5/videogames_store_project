@@ -94,7 +94,7 @@ def checkout(request):
             return redirect("store:cart")
         clear_cart(request.session)
         messages.success(request, f"Покупка оформлена. Номер заказа: {order.id}.")
-        return redirect("store:cart")
+        return redirect("store:order_detail", order.id)
     return render(request, "store/checkout.html", {"games": games, "total": cart_total(lines)})
 
 
