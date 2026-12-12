@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 from catalog.models import Game
 
 from .cart import add_to_cart, build_cart_lines, cart_total, clear_cart, get_cart_ids, remove_from_cart
-from .models import WishlistEntry
+from .models import LibraryEntry, Order, WishlistEntry
 from .services import create_order, owns_game
 
 
@@ -96,3 +96,24 @@ def checkout(request):
         messages.success(request, f"Покупка оформлена. Номер заказа: {order.id}.")
         return redirect("store:cart")
     return render(request, "store/checkout.html", {"games": games, "total": cart_total(lines)})
+
+
+@login_required
+def library(request):
+    entries = LibraryEntry.objects.filter(user=request.user).select_related("game")
+    return render(request, "store/library.html", {"entries": entries})
+
+
+@login_required
+def orders(request):
+    user_orders = Order.objects.filter(user=request.user).prefetch_related("items")
+    return render(request, "store/orders.html", {"orders": user_orders})
+
+
+@login_required
+def order_detail(request, order_id):
+    # Ищем сразу по ID и по пользователю: чужой заказ даст 404
+    order = get_object_or_404(
+        Order.objects.prefetch_related("items__game"), pk=order_id, user=request.user
+    )
+    return render(request, "store/order_detail.html", {"order": order})
