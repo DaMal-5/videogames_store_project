@@ -1,4 +1,12 @@
 <div class="mt-3 d-flex flex-wrap gap-2">
+  {% if in_cart %}
+    <a class="btn btn-success" href="{% url 'store:cart' %}">В корзине - открыть</a>
+  {% else %}
+    <form method="post" action="{% url 'store:cart_add' game.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Добавить в корзину</button>
+    </form>
+  {% endif %}
   {% if user.is_authenticated %}
     {% if in_wishlist %}
       <form method="post" action="{% url 'store:wishlist_remove' game.id %}">
