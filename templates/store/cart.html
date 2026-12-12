@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Корзина</h1>
+
+{% if lines %}
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Игра</th><th>Цена</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+        <tr>
+          <td>
+            {% if line.game and line.game.is_active %}
+              <a href="{% url 'catalog:detail' line.game.id %}">{{ line.game.title }}</a>
+            {% elif line.game %}
+              {{ line.game.title }}
+            {% else %}
+              Игра №{{ line.game_id }}
+            {% endif %}
+            {% if line.problem %}
+              <div class="text-danger small">{{ line.problem }}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if line.problem %}
+              -
+            {% elif line.game.price == 0 %}
+              Бесплатно
+            {% else %}
+              {{ line.game.price }}
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'store:cart_remove' line.game_id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="fs-5">Итого: <strong>{{ total }}</strong></p>
+  {% if has_problems %}
+    <p class="text-danger">Удалите недоступные игры, чтобы продолжить.</p>
+  {% endif %}
+{% else %}
+  <p>Корзина пуста.</p>
+  <a class="btn btn-primary" href="{% url 'catalog:list' %}">Перейти в каталог</a>
+{% endif %}
+{% endblock %}
