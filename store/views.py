@@ -1,13 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from catalog.models import Game
 
-from .cart import add_to_cart, build_cart_lines, cart_total, get_cart_ids, remove_from_cart
+from .cart import add_to_cart, build_cart_lines, cart_total, clear_cart, get_cart_ids, remove_from_cart
 from .models import WishlistEntry
-from .services import owns_game
+from .services import create_order, owns_game
 
 
 @login_required
@@ -68,3 +69,30 @@ def cart_remove(request, game_id):
     remove_from_cart(request.session, game_id)
     messages.success(request, "Игра удалена из корзины.")
     return redirect("store:cart")
+
+
+@login_required
+def checkout(request):
+    ids = get_cart_ids(request.session)
+    lines = build_cart_lines(request.user, ids)
+    if not lines:
+        messages.info(request, "Корзина пуста.")
+        return redirect("store:cart")
+    if any(line["problem"] for line in lines):
+        messages.error(request, "В корзине есть недоступные игры. Удалите их и повторите.")
+        return redirect("store:cart")
+
+    games = [line["game"] for line in lines]
+    if request.method == "POST":
+        try:
+            order = create_order(request.user, games)
+        except IntegrityError:
+            # Сюда попадаем уже после выхода из transaction.atomic(): ничего не сохранилось
+            messages.error(
+                request, "Не удалось оформить заказ: возможно, игра уже куплена. Проверьте корзину."
+            )
+            return redirect("store:cart")
+        clear_cart(request.session)
+        messages.success(request, f"Покупка оформлена. Номер заказа: {order.id}.")
+        return redirect("store:cart")
+    return render(request, "store/checkout.html", {"games": games, "total": cart_total(lines)})
