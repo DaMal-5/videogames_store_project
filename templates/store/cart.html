@@ -47,6 +47,9 @@
   {% if has_problems %}
     <p class="text-danger">Удалите недоступные игры, чтобы продолжить.</p>
   {% endif %}
+  {% if not has_problems %}
+    <a class="btn btn-primary" href="{% url 'store:checkout' %}">Оформить заказ</a>
+  {% endif %}
 {% else %}
   <p>Корзина пуста.</p>
   <a class="btn btn-primary" href="{% url 'catalog:list' %}">Перейти в каталог</a>
