@@ -17,3 +17,20 @@
 | games | rating, tags | - | - | в контракт этапа 1 не входят |
 | - | - | catalog.Game | is_active | новое поле, чтобы снимать игру с продажи |
 | - | - | accounts.Profile | user | связь один-к-одному с User |
+
+
+## Приложение store (этап 2)
+
+| Модель | Таблица в БД | Поля | Ограничения |
+|---|---|---|---|
+| LibraryEntry | store_libraryentry | user, game, acquired_at | уникальная пара user + game; game защищён от удаления (PROTECT) |
+| WishlistEntry | store_wishlistentry | user, game, created_at | уникальная пара user + game |
+| Order | store_order | user, created_at | - |
+| OrderItem | store_orderitem | order, game, unit_price | уникальная пара order + game; unit_price не меньше 0; game защищён от удаления (PROTECT) |
+
+Пояснения:
+
+- `unit_price` - цена на момент покупки. Она копируется из `Game.price` при оформлении заказа и потом не меняется.
+- Игру, которая есть в заказах или библиотеках, нельзя удалить. Её снимают с продажи через `Game.is_active`.
+- Корзина в базе не хранится: в сессии лежит только список ID игр (ключ `cart_game_ids`).
+- `store.services.owns_game(user, game)` возвращает True, если игра есть в библиотеке пользователя. Для гостя всегда False.

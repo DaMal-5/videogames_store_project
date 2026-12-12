@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Библиотека{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Моя библиотека</h1>
+
+{% if entries %}
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for entry in entries %}
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5 card-title">
+              {% if entry.game.is_active %}
+                <a class="text-decoration-none" href="{% url 'catalog:detail' entry.game.id %}">{{ entry.game.title }}</a>
+              {% else %}
+                {{ entry.game.title }}
+              {% endif %}
+            </h2>
+            <p class="card-text text-muted mb-1">{{ entry.game.developer }}</p>
+            <p class="card-text mb-0">Получена: {{ entry.acquired_at|date:"d.m.Y" }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>В библиотеке пока нет игр.</p>
+  <a class="btn btn-primary" href="{% url 'catalog:list' %}">Перейти в каталог</a>
+{% endif %}
+{% endblock %}

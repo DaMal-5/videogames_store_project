@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Оформление заказа</h1>
+<p class="text-muted">Это учебный магазин: оплата не требуется.</p>
+
+<table class="table">
+  <thead>
+    <tr><th>Игра</th><th>Цена</th></tr>
+  </thead>
+  <tbody>
+    {% for game in games %}
+      <tr>
+        <td>{{ game.title }}</td>
+        <td>{% if game.price == 0 %}Бесплатно{% else %}{{ game.price }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="fs-5">Итого: <strong>{{ total }}</strong></p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-primary">Подтвердить покупку</button>
+  <a class="btn btn-link" href="{% url 'store:cart' %}">Назад в корзину</a>
+</form>
+{% endblock %}
