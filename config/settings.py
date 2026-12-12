@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "accounts",
     "catalog",
     "store",
+    "community",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
