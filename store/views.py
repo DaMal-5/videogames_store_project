@@ -5,6 +5,7 @@ from django.views.decorators.http import require_POST
 
 from catalog.models import Game
 
+from .cart import add_to_cart, build_cart_lines, cart_total, get_cart_ids, remove_from_cart
 from .models import WishlistEntry
 from .services import owns_game
 
@@ -36,3 +37,34 @@ def wishlist_remove(request, game_id):
     WishlistEntry.objects.filter(user=request.user, game_id=game_id).delete()
     messages.success(request, "Игра убрана из списка желаемого.")
     return redirect("store:wishlist")
+
+
+def cart(request):
+    ids = get_cart_ids(request.session)
+    lines = build_cart_lines(request.user, ids)
+    context = {
+        "lines": lines,
+        "total": cart_total(lines),
+        "has_problems": any(line["problem"] for line in lines),
+    }
+    return render(request, "store/cart.html", context)
+
+
+@require_POST
+def cart_add(request, game_id):
+    game = get_object_or_404(Game, pk=game_id, is_active=True)
+    if owns_game(request.user, game):
+        messages.info(request, "Эта игра уже есть в вашей библиотеке.")
+        return redirect("catalog:detail", game.id)
+    if add_to_cart(request.session, game.id):
+        messages.success(request, f"«{game.title}» добавлена в корзину.")
+    else:
+        messages.info(request, "Эта игра уже в корзине.")
+    return redirect("store:cart")
+
+
+@require_POST
+def cart_remove(request, game_id):
+    remove_from_cart(request.session, game_id)
+    messages.success(request, "Игра удалена из корзины.")
+    return redirect("store:cart")
