@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 
 from catalog.models import Game
-from community.models import Review
+from community.models import Friendship, Review
 from store.models import LibraryEntry
 
 
@@ -32,3 +32,19 @@ def give_game(user, game):
 
 def make_review(user, game, body="Отличная игра", recommended=True):
     return Review.objects.create(user=user, game=game, body=body, recommended=recommended)
+
+def make_pair():
+    """Два пользователя: сначала с меньшим ID, потом с большим."""
+    first = make_user("alice")
+    second = make_user("bob")
+    return (first, second) if first.pk < second.pk else (second, first)
+
+
+def make_friendship(requester, other, status=Friendship.PENDING):
+    low, high = (requester, other) if requester.pk < other.pk else (other, requester)
+    return Friendship.objects.create(
+        user_low=low,
+        user_high=high,
+        requested_by=requester,
+        status=status
+    )
