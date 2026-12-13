@@ -4,13 +4,19 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-
+from django.views.decorators.http import require_POST
 from catalog.models import Game
 from accounts.models import Profile
 from store.services import owns_game
 
 from .forms import ReviewForm
 from .models import Review
+from .services import (
+    incoming_requests,
+    outgoing_requests,
+    relation_state,
+    send_friend_request,
+)
 
 User = get_user_model()
 
@@ -125,5 +131,37 @@ def public_profile(request, user_id):
     context = {
         "profile_user": profile_user,
         "bio": profile.bio if profile else "",
+        "relation": relation_state(request.user, profile_user),
     }
     return render(request, "community/public_profile.html", context)
+
+
+SEND_RESULTS = {
+    "created": ("success", "Заявка отправлена."),
+    "self": ("error", "Нельзя отправить заявку самому себе."),
+    "friends": ("info", "Вы уже друзья."),
+    "already_sent": ("info", "Заявка уже отправлена."),
+    "incoming": (
+        "info",
+        "Этот пользователь уже отправил вам заявку. Ответьте на неё на странице друзей.",
+    ),
+}
+
+
+@login_required
+def friends(request):
+    context = {
+        "incoming": incoming_requests(request.user),
+        "outgoing": outgoing_requests(request.user),
+    }
+    return render(request, "community/friends.html", context)
+
+
+@require_POST
+@login_required
+def friend_request(request, user_id):
+    target = get_object_or_404(User, pk=user_id, is_active=True)
+    result = send_friend_request(request.user, target)
+    level, text = SEND_RESULTS[result]
+    getattr(messages, level)(request, text)
+    return redirect("community:public_profile", target.id)
