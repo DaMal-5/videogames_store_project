@@ -52,6 +52,7 @@ def game_list(request):
 def game_detail(request, game_id):
     game = get_object_or_404(Game, pk=game_id, is_active=True)
     reviews = list(Review.objects.filter(game=game).select_related("user"))
+    own_review = next((item for item in reviews if item.user_id == request.user.id), None)
     context = {
         "game": game,
         "in_wishlist": in_wishlist(request.user, game),
