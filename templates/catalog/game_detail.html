@@ -15,11 +15,12 @@
   </dl>
   <h2 class="h5">Описание</h2>
   {% if game.description %}
-    {{ game.description|linebreaks }}
+  {{ game.description|linebreaks }}
   {% else %}
-    <p class="text-muted">Описание пока не добавлено.</p>
+  <p class="text-muted">Описание пока не добавлено.</p>
   {% endif %}
   <a class="btn btn-outline-primary" href="{% url 'catalog:list' %}">Назад в каталог</a>
 </div>
 {% include "store/_game_actions.html" %}
+{% include "community/_reviews.html" %}
 {% endblock %}
