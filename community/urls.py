@@ -10,4 +10,6 @@ urlpatterns = [
     path("reviews/<int:review_id>/delete/", views.review_delete, name="review_delete"),
     path("people/", views.user_search, name="user_search"),
     path("users/<int:user_id>/", views.public_profile, name="public_profile"),
+    path("friends/", views.friends, name="friends"),
+    path("friends/request/<int:user_id>/", views.friend_request, name="friend_request"),
 ]
