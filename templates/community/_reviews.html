@@ -17,7 +17,7 @@
     <div class="card mb-3">
         <div class="card-body">
             <div class="d-flex justify-content-between">
-                <strong>{{ review.user.username }}</strong>
+                <strong><a class="text-decoration-none" href="{% url 'community:public_profile' review.user.id %}">{{ review.user.username }}</a></strong>
                 <span class="text-muted small">{{ review.created_at|date:"d.m.Y" }}</span>
             </div>
             <p class="mb-1">
