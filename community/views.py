@@ -1,14 +1,18 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from catalog.models import Game
+from accounts.models import Profile
 from store.services import owns_game
 
 from .forms import ReviewForm
 from .models import Review
+
+User = get_user_model()
 
 
 def back_to_game(game):
@@ -100,3 +104,26 @@ def review_delete(request, review_id):
         "community/review_confirm_delete.html",
         {"review": review, "game": game},
     )
+
+
+@login_required
+def user_search(request):
+    q = request.GET.get("q", "").strip()
+    users = []
+    if q:
+        users = list(
+            User.objects.filter(username__icontains=q, is_active=True)
+            .exclude(pk=request.user.pk)
+            .order_by("username")[:20]
+        )
+    return render(request, "community/user_search.html", {"q": q, "users": users})
+
+
+def public_profile(request, user_id):
+    profile_user = get_object_or_404(User, pk=user_id, is_active=True)
+    profile = Profile.objects.filter(user=profile_user).first()
+    context = {
+        "profile_user": profile_user,
+        "bio": profile.bio if profile else "",
+    }
+    return render(request, "community/public_profile.html", context)
