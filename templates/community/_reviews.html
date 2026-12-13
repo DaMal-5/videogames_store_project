@@ -10,8 +10,7 @@
     <p class="text-muted">Писать обзоры могут владельцы игры.</p>
     {% endif %}
     {% else %}
-    <p class="text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы написать
-        обзор.</p>
+    <p class="text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы написать обзор.</p>
     {% endif %}
     {% if reviews %}
     {% for review in reviews %}
@@ -32,6 +31,14 @@
                 {% endif %}
             </p>
             <p class="mb-0">{{ review.body|linebreaksbr }}</p>
+            {% if own_review and review.id == own_review.id %}
+            <div class="mt-2">
+                <a class="btn btn-sm btn-outline-secondary"
+                    href="{% url 'community:review_edit' review.id %}">Изменить</a>
+                <a class="btn btn-sm btn-outline-danger"
+                    href="{% url 'community:review_delete' review.id %}">Удалить</a>
+            </div>
+            {% endif %}
         </div>
     </div>
     {% endfor %}
