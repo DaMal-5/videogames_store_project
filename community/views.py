@@ -56,3 +56,47 @@ def review_create(request, game_id):
         "back_url": reverse("catalog:detail", args=[game.id]),
     }
     return render(request, "community/review_form.html", context)
+
+
+@login_required
+def review_edit(request, review_id):
+    # Ищем сразу по ID и по автору: чужой обзор даст 404
+    review = get_object_or_404(
+        Review.objects.select_related("game"), pk=review_id, user=request.user
+    )
+    game = review.game
+    if request.method == "POST":
+        form = ReviewForm(request.POST, instance=review)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Обзор изменён.")
+            return back_to_game(game)
+    else:
+        form = ReviewForm(instance=review)
+
+    back_url = (
+        reverse("catalog:detail", args=[game.id])
+        if game.is_active
+        else reverse("catalog:list")
+    )
+    context = {"form": form, "game": game, "is_edit": True, "back_url": back_url}
+    return render(request, "community/review_form.html", context)
+
+
+@login_required
+def review_delete(request, review_id):
+    review = get_object_or_404(
+        Review.objects.select_related("game"), pk=review_id, user=request.user
+    )
+    game = review.game
+    if request.method == "POST":
+        review.delete()
+        messages.success(request, "Обзор удалён.")
+        return back_to_game(game)
+
+    # GET: только экран подтверждения, ничего не удаляется
+    return render(
+        request,
+        "community/review_confirm_delete.html",
+        {"review": review, "game": game},
+    )
