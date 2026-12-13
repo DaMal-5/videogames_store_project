@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Поиск людей{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Поиск людей</h1>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-8">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Часть ника">
+  </div>
+  <div class="col-md-4">
+    <button type="submit" class="btn btn-primary">Найти</button>
+  </div>
+</form>
+
+{% if users %}
+  <ul class="list-group">
+    {% for person in users %}
+      <li class="list-group-item">
+        <a class="text-decoration-none" href="{% url 'community:public_profile' person.id %}">{{ person.username }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% elif q %}
+  <p>Никого не найдено.</p>
+{% else %}
+  <p class="text-muted">Введите часть ника, чтобы найти человека.</p>
+{% endif %}
+{% endblock %}
