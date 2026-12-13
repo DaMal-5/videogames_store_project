@@ -59,5 +59,6 @@ def game_detail(request, game_id):
         "in_cart": game.id in get_cart_ids(request.session),
         "is_owned": owns_game(request.user, game),
         "reviews": reviews,
+        "own_review": own_review,
     }
     return render(request, "catalog/game_detail.html", context)

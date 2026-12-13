@@ -1,17 +1,19 @@
 <section class="mt-5">
     <h2 class="h4 mb-3">Обзоры</h2>
-    {% if reviews %}
-      {% if user.is_authenticated %}
+
+    {% if user.is_authenticated %}
     {% if own_review %}
-      <p class="text-muted">Вы уже написали обзор на эту игру.</p>
+    <p class="text-muted">Вы уже написали обзор на эту игру.</p>
     {% elif is_owned %}
-      <a class="btn btn-primary mb-3" href="{% url 'community:review_create' game.id %}">Написать обзор</a>
+    <a class="btn btn-primary mb-3" href="{% url 'community:review_create' game.id %}">Написать обзор</a>
     {% else %}
-      <p class="text-muted">Писать обзоры могут владельцы игры.</p>
+    <p class="text-muted">Писать обзоры могут владельцы игры.</p>
     {% endif %}
-  {% else %}
-    <p class="text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы написать обзор.</p>
-  {% endif %}
+    {% else %}
+    <p class="text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы написать
+        обзор.</p>
+    {% endif %}
+    {% if reviews %}
     {% for review in reviews %}
     <div class="card mb-3">
         <div class="card-body">
