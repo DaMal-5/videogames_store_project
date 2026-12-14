@@ -67,3 +67,47 @@ def outgoing_requests(user):
     ).select_related("user_low", "user_high")
 
     return [{"friendship": item, "user": item.other_user(user)} for item in items]
+def _involving(user):
+    return Q(user_low=user) | Q(user_high=user)
+
+
+def accept_request(friendship_id, user):
+    """Принять заявку может только получатель."""
+    updated = (
+        Friendship.objects.filter(pk=friendship_id, status=Friendship.PENDING)
+        .filter(_involving(user))
+        .exclude(requested_by=user)
+        .update(status=Friendship.ACCEPTED)
+    )
+    return updated == 1
+
+
+def decline_request(friendship_id, user):
+    """Отклонить заявку может только получатель."""
+    deleted, _ = (
+        Friendship.objects.filter(pk=friendship_id, status=Friendship.PENDING)
+        .filter(_involving(user))
+        .exclude(requested_by=user)
+        .delete()
+    )
+    return deleted == 1
+
+
+def remove_friend(friendship_id, user):
+    """Удалить из друзей может любая сторона."""
+    deleted, _ = (
+        Friendship.objects.filter(pk=friendship_id, status=Friendship.ACCEPTED)
+        .filter(_involving(user))
+        .delete()
+    )
+    return deleted == 1
+
+
+def friends_of(user):
+    """Список друзей пользователя."""
+    items = (
+        Friendship.objects.filter(status=Friendship.ACCEPTED)
+        .filter(_involving(user))
+        .select_related("user_low", "user_high")
+    )
+    return [{"friendship": item, "user": item.other_user(user)} for item in items]
