@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ profile_user.username }}</h1>
+
+{% if bio %}
+<p>{{ bio|linebreaksbr }}</p>
+{% else %}
+<p class="text-muted">Пользователь пока ничего не рассказал о себе.</p>
+{% endif %}
+<div class="mt-4">
+    {% if relation == "none" %}
+    <form method="post" action="{% url 'community:friend_request' profile_user.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Добавить в друзья</button>
+    </form>
+    {% elif relation == "pending_out" %}
+    <p class="text-muted">Заявка отправлена, ждём ответа.</p>
+    {% elif relation == "pending_in" %}
+    <p>Этот пользователь хочет добавить вас в друзья.</p>
+    <a class="btn btn-outline-primary" href="{% url 'community:friends' %}">Открыть заявки</a>
+    {% elif relation == "friends" %}
+    <p class="text-success">Вы друзья.</p>
+    {% elif relation == "self" %}
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:profile' %}">Мой кабинет</a>
+    {% else %}
+    <p class="text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы добавить
+        пользователя в друзья.</p>
+    {% endif %}
+</div>
+{% endblock %}

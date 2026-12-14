@@ -1,0 +1,48 @@
+<section class="mt-5">
+    <h2 class="h4 mb-3">Обзоры</h2>
+
+    {% if user.is_authenticated %}
+    {% if own_review %}
+    <p class="text-muted">Вы уже написали обзор на эту игру.</p>
+    {% elif is_owned %}
+    <a class="btn btn-primary mb-3" href="{% url 'community:review_create' game.id %}">Написать обзор</a>
+    {% else %}
+    <p class="text-muted">Писать обзоры могут владельцы игры.</p>
+    {% endif %}
+    {% else %}
+    <p class="text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы написать обзор.</p>
+    {% endif %}
+    {% if reviews %}
+    {% for review in reviews %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <strong><a class="text-decoration-none" href="{% url 'community:public_profile' review.user.id %}">{{ review.user.username }}</a></strong>
+                <span class="text-muted small">{{ review.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <p class="mb-1">
+                {% if review.recommended %}
+                <span class="badge bg-success">Рекомендует</span>
+                {% else %}
+                <span class="badge bg-danger">Не рекомендует</span>
+                {% endif %}
+                {% if review.was_edited %}
+                <span class="text-muted small">(изменён)</span>
+                {% endif %}
+            </p>
+            <p class="mb-0">{{ review.body|linebreaksbr }}</p>
+            {% if own_review and review.id == own_review.id %}
+            <div class="mt-2">
+                <a class="btn btn-sm btn-outline-secondary"
+                    href="{% url 'community:review_edit' review.id %}">Изменить</a>
+                <a class="btn btn-sm btn-outline-danger"
+                    href="{% url 'community:review_delete' review.id %}">Удалить</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>Обзоров пока нет.</p>
+    {% endif %}
+</section>

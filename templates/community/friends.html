@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Друзья{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Друзья</h1>
+
+<h2 class="h5">Входящие заявки</h2>
+{% if incoming %}
+<ul class="list-group mb-4">
+    {% for item in incoming %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a class="text-decoration-none" href="{% url 'community:public_profile' item.user.id %}">
+            {{ item.user.username}}
+        </a>
+        <div class="d-flex gap-2">
+    <form method="post" action="{% url 'community:friend_accept' item.friendship.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-success">Принять</button>
+    </form>
+    <form method="post" action="{% url 'community:friend_decline' item.friendship.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-danger">Отклонить</button>
+    </form>
+</div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Входящих заявок нет.</p>
+{% endif %}
+
+<h2 class="h5">Исходящие заявки</h2>
+{% if outgoing %}
+<ul class="list-group mb-4">
+    {% for item in outgoing %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a class="text-decoration-none" href="{% url 'community:public_profile' item.user.id %}">
+            {{ item.user.username}}
+        </a>
+        <span class="text-muted small">ждёт ответа</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Исходящих заявок нет.</p>
+{% endif %}
+<h2 class="h5">Мои друзья</h2>
+{% if friends_list %}
+<ul class="list-group mb-4">
+    {% for item in friends_list %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a class="text-decoration-none" href="{% url 'community:public_profile' item.user.id %}">
+            {{ item.user.username }}
+        </a>
+        <form method="post" action="{% url 'community:friend_remove' item.friendship.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить из друзей</button>
+        </form>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Друзей пока нет. Найдите людей через раздел «Люди».</p>
+{% endif %}
+{% endblock %}

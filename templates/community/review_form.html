@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Изменить обзор{% else %}Новый обзор{% endif %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{% if is_edit %}Изменить обзор{% else %}Новый обзор{% endif %}</h1>
+<p class="text-muted">Игра: {{ game.title }}</p>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="text-danger mb-2">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+    {{ form.body }}
+    {% for error in form.body.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+  <div class="form-check mb-3">
+    {{ form.recommended }}
+    <label class="form-check-label" for="{{ form.recommended.id_for_label }}">{{ form.recommended.label }}</label>
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a class="btn btn-link" href="{{ back_url }}">Отмена</a>
+</form>
+{% endblock %}
