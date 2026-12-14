@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from catalog.models import Game
 from accounts.models import Profile
 from store.services import owns_game
+from django.core.paginator import Paginator
 
 from .forms import ReviewForm
 from .models import Review
@@ -117,17 +118,27 @@ def review_delete(request, review_id):
 
 
 @login_required
+@login_required
 def user_search(request):
     q = request.GET.get("q", "").strip()
     users = []
-    if q:
-        users = list(
-            User.objects.filter(username__icontains=q, is_active=True)
-            .exclude(pk=request.user.pk)
-            .order_by("username")[:20]
-        )
-    return render(request, "community/user_search.html", {"q": q, "users": users})
 
+    if q:
+        users = Paginator(
+            User.objects.filter(
+                username__icontains=q,
+                is_active=True
+            )
+            .exclude(pk=request.user.pk)
+            .order_by("username", "pk"),
+            20,
+        ).get_page(request.GET.get("page"))
+
+    return render(
+        request,
+        "community/user_search.html",
+        {"q": q, "users": users}
+    )
 
 def public_profile(request, user_id):
     profile_user = get_object_or_404(User, pk=user_id, is_active=True)
