@@ -1,4 +1,7 @@
 <div class="mt-3 d-flex flex-wrap gap-2">
+    {% if is_owned %}
+    <p class="text-success mb-0">Эта игра уже в вашей библиотеке.</p>
+  {% else %}
   {% if in_cart %}
     <a class="btn btn-success" href="{% url 'store:cart' %}">В корзине - открыть</a>
   {% else %}
@@ -21,5 +24,6 @@
     {% endif %}
   {% else %}
     <a class="btn btn-outline-secondary" href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите, чтобы добавить в желаемое</a>
+  {% endif %}
   {% endif %}
 </div>
