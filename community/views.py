@@ -12,9 +12,13 @@ from store.services import owns_game
 from .forms import ReviewForm
 from .models import Review
 from .services import (
+    accept_request,
+    decline_request,
+    friends_of,
     incoming_requests,
     outgoing_requests,
     relation_state,
+    remove_friend,
     send_friend_request,
 )
 
@@ -153,6 +157,7 @@ def friends(request):
     context = {
         "incoming": incoming_requests(request.user),
         "outgoing": outgoing_requests(request.user),
+        "friends_list": friends_of(request.user),
     }
     return render(request, "community/friends.html", context)
 
@@ -165,3 +170,32 @@ def friend_request(request, user_id):
     level, text = SEND_RESULTS[result]
     getattr(messages, level)(request, text)
     return redirect("community:public_profile", target.id)
+
+@require_POST
+@login_required
+def friend_accept(request, friendship_id):
+    if accept_request(friendship_id, request.user):
+        messages.success(request, "Заявка принята.")
+    else:
+        messages.error(request, "Не удалось принять заявку.")
+    return redirect("community:friends")
+
+
+@require_POST
+@login_required
+def friend_decline(request, friendship_id):
+    if decline_request(friendship_id, request.user):
+        messages.success(request, "Заявка отклонена.")
+    else:
+        messages.error(request, "Не удалось отклонить заявку.")
+    return redirect("community:friends")
+
+
+@require_POST
+@login_required
+def friend_remove(request, friendship_id):
+    if remove_friend(friendship_id, request.user):
+        messages.success(request, "Пользователь удалён из друзей.")
+    else:
+        messages.error(request, "Не удалось удалить из друзей.")
+    return redirect("community:friends")
