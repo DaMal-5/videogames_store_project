@@ -12,4 +12,7 @@ urlpatterns = [
     path("users/<int:user_id>/", views.public_profile, name="public_profile"),
     path("friends/", views.friends, name="friends"),
     path("friends/request/<int:user_id>/", views.friend_request, name="friend_request"),
+    path("friends/<int:friendship_id>/accept/", views.friend_accept, name="friend_accept"),
+    path("friends/<int:friendship_id>/decline/", views.friend_decline, name="friend_decline"),
+    path("friends/<int:friendship_id>/remove/", views.friend_remove, name="friend_remove"),
 ]
