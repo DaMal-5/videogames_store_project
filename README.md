@@ -19,12 +19,17 @@ Python 3.13, Django 5.2, PostgreSQL 17, Bootstrap 5, Docker Compose, uv.
 
 ## Запуск
 
-1. Если файла .env ещё нет, выполните `cp .env.example .env` в Git Bash или `Copy-Item .env.example .env` в PowerShell.
-2. Запустите контейнеры: `docker compose up -d --build`.
-3. Примените миграции: `docker compose exec web python manage.py migrate`.
-4. Создайте администратора: `docker compose exec web python manage.py createsuperuser`.
-5. Загрузите демонстрационные игры: `docker compose exec web python manage.py seed_demo` (27 вымышленных игр, команду можно запускать повторно без дублей).
-6. Откройте [каталог](http://localhost:8000/) и [админку](http://localhost:8000/admin/).
+Нужны Git и Docker Desktop (запущенный).
+
+1. Скачайте проект и перейдите в его папку:
+   `git clone https://github.com/DaMal-5/videogames_store_project.git`
+   `cd videogames_store_project`
+2. Если файла .env ещё нет, выполните `cp .env.example .env` в Git Bash или `Copy-Item .env.example .env` в PowerShell.
+3. Запустите контейнеры: `docker compose up -d --build`.
+4. Примените миграции: `docker compose exec web python manage.py migrate`.
+5. Создайте администратора: `docker compose exec web python manage.py createsuperuser`.
+6. Загрузите демонстрационные игры: `docker compose exec web python manage.py seed_demo` (27 вымышленных игр, команду можно запускать повторно без дублей).
+7. Откройте [каталог](http://localhost:8000/) и [админку](http://localhost:8000/admin/).
 
 ## Проверка
 
