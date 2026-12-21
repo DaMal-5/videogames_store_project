@@ -3,6 +3,11 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from .forms import RegisterForm
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect
+
+from .forms import ProfileForm
+
 
 def register(request):
     if request.method == "POST":
@@ -17,7 +22,26 @@ def register(request):
         form = RegisterForm()
     return render(request, "accounts/register.html", {"form": form})
 
+
 @login_required
 def profile(request):
-    profile = request.user.get_profile()
-    return render(request, "accounts/profile.html", {"profile": profile})
+    profile = request.user.profile
+
+    if request.method == "POST":
+        form = ProfileForm(request.POST, instance=profile)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Профиль обновлён.")
+            return redirect("accounts:profile")
+    else:
+        form = ProfileForm(instance=profile)
+
+    return render(
+        request,
+        "accounts/profile.html",
+        {
+            "profile": profile,
+            "form": form,
+        },
+    )
